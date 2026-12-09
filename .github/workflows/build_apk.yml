@@ -1,0 +1,76 @@
+name: Build Wahat AlDawajin Android APK
+
+on:
+  push:
+    paths:
+      - 'android_project.zip'
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Python 3.11 (for Chaquopy)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Gradle 8.2.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2.2'
+
+      - name: Unpack Android Project
+        run: |
+          rm -rf android_build
+          mkdir -p android_build
+          unzip -q android_project.zip -d android_build
+          ls -la android_build
+
+      - name: Generate Release Signing Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore android_build/app/wahat_release.jks \
+            -alias wahatkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "WahatBinLabtar2026" \
+            -keypass "WahatBinLabtar2026" \
+            -dname "CN=BinLabtar, OU=WahatAlDawajin, O=HussamSoft, L=Ataq, C=YE"
+
+      - name: Accept Android SDK Licenses
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+
+      - name: Build Signed Release APK
+        working-directory: android_build
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Prepare Final APK Output
+        run: |
+          mkdir -p apk_out
+          APK_SRC=$(find android_build/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_SRC" ]; then
+            echo "ERROR: APK file not found!"
+            exit 1
+          fi
+          cp "$APK_SRC" "apk_out/Wahat_AlDawajin_v2_7_1.apk"
+          ls -lh "apk_out/Wahat_AlDawajin_v2_7_1.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wahat_AlDawajin_APK
+          path: apk_out/Wahat_AlDawajin_v2_7_1.apk
+          retention-days: 30
