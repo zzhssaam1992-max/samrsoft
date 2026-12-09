@@ -26,10 +26,17 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Setup Gradle 8.2.2
+      - name: Export Python 3.11 Path for Chaquopy
+        run: |
+          PY311=$(which python3)
+          echo "PYTHON_BIN=$PY311" >> "$GITHUB_ENV"
+          echo "Using Python: $PY311"
+          "$PY311" --version
+
+      - name: Setup Gradle 8.2.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.2.2'
+          gradle-version: '8.2.1'
 
       - name: Unpack Android Project
         run: |
@@ -40,6 +47,7 @@ jobs:
 
       - name: Generate Release Signing Keystore
         run: |
+          rm -f android_build/app/wahat_release.jks
           keytool -genkeypair -v \
             -keystore android_build/app/wahat_release.jks \
             -alias wahatkey \
@@ -50,11 +58,16 @@ jobs:
 
       - name: Accept Android SDK Licenses
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK_ROOT"
+          if [ -n "$SDK_ROOT" ] && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
 
       - name: Build Signed Release APK
         working-directory: android_build
         run: |
+          gradle --version
           gradle assembleRelease --no-daemon --stacktrace
 
       - name: Prepare Final APK Output
@@ -65,12 +78,12 @@ jobs:
             echo "ERROR: APK file not found!"
             exit 1
           fi
-          cp "$APK_SRC" "apk_out/Wahat_AlDawajin_v2_7_1.apk"
-          ls -lh "apk_out/Wahat_AlDawajin_v2_7_1.apk"
+          cp "$APK_SRC" "apk_out/Wahat_AlDawajin_v2_7_2.apk"
+          ls -lh "apk_out/Wahat_AlDawajin_v2_7_2.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Wahat_AlDawajin_APK
-          path: apk_out/Wahat_AlDawajin_v2_7_1.apk
+          path: apk_out/Wahat_AlDawajin_v2_7_2.apk
           retention-days: 30
