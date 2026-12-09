@@ -6,6 +6,9 @@ on:
       - 'android_project.zip'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -45,16 +48,29 @@ jobs:
           unzip -q android_project.zip -d android_build
           ls -la android_build
 
-      - name: Generate Release Signing Keystore
+      - name: Load or Persist Release Signing Keystore
         run: |
-          rm -f android_build/app/wahat_release.jks
-          keytool -genkeypair -v \
-            -keystore android_build/app/wahat_release.jks \
-            -alias wahatkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "WahatBinLabtar2026" \
-            -keypass "WahatBinLabtar2026" \
-            -dname "CN=BinLabtar, OU=WahatAlDawajin, O=HussamSoft, L=Ataq, C=YE"
+          mkdir -p keystore
+          if [ -f "keystore/labtar_release.jks" ]; then
+            echo "Using persistent signing keystore (preserves app data on updates)..."
+            cp "keystore/labtar_release.jks" "android_build/app/wahat_release.jks"
+          else
+            echo "Generating permanent release signing keystore for first time..."
+            rm -f android_build/app/wahat_release.jks
+            keytool -genkeypair -v \
+              -keystore android_build/app/wahat_release.jks \
+              -alias wahatkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "WahatBinLabtar2026" \
+              -keypass "WahatBinLabtar2026" \
+              -dname "CN=BinLabtar, OU=LabtarAlDawajin, O=HussamSoft, L=Ataq, C=YE"
+            cp "android_build/app/wahat_release.jks" "keystore/labtar_release.jks"
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add keystore/labtar_release.jks
+            git commit -m "Persist release signing keystore for seamless APK updates [skip ci]" || true
+            git push || true
+          fi
 
       - name: Accept Android SDK Licenses
         run: |
@@ -78,12 +94,12 @@ jobs:
             echo "ERROR: APK file not found!"
             exit 1
           fi
-          cp "$APK_SRC" "apk_out/Wahat_AlDawajin_v2_7_3.apk"
-          ls -lh "apk_out/Wahat_AlDawajin_v2_7_3.apk"
+          cp "$APK_SRC" "apk_out/Wahat_AlDawajin_v2_7_5.apk"
+          ls -lh "apk_out/Wahat_AlDawajin_v2_7_5.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Wahat_AlDawajin_APK
-          path: apk_out/Wahat_AlDawajin_v2_7_3.apk
+          path: apk_out/Wahat_AlDawajin_v2_7_5.apk
           retention-days: 30
