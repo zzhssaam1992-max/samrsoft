@@ -94,12 +94,12 @@ jobs:
             echo "ERROR: APK file not found!"
             exit 1
           fi
-          cp "$APK_SRC" "apk_out/HussamSoft_Payroll_v13_4_1.apk"
-          ls -lh "apk_out/HussamSoft_Payroll_v13_4_1.apk"
+          cp "$APK_SRC" "apk_out/HussamSoft_Payroll_v13_5_0.apk"
+          ls -lh "apk_out/HussamSoft_Payroll_v13_5_0.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: HussamSoft_Payroll_APK
-          path: apk_out/HussamSoft_Payroll_v13_4_1.apk
+          path: apk_out/HussamSoft_Payroll_v13_5_0.apk
           retention-days: 30
