@@ -94,12 +94,12 @@ jobs:
             echo "ERROR: APK file not found!"
             exit 1
           fi
-          cp "$APK_SRC" "apk_out/Wahat_AlDawajin_v2_8_3.apk"
-          ls -lh "apk_out/Wahat_AlDawajin_v2_8_3.apk"
+          cp "$APK_SRC" "apk_out/Wahat_AlDawajin_v2_8_4.apk"
+          ls -lh "apk_out/Wahat_AlDawajin_v2_8_4.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Wahat_AlDawajin_APK
-          path: apk_out/Wahat_AlDawajin_v2_8_3.apk
+          path: apk_out/Wahat_AlDawajin_v2_8_4.apk
           retention-days: 30
