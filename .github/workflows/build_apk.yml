@@ -1,4 +1,4 @@
-name: Build HussamSoft Payroll Android APK
+name: Build Wahat AlDawajin Android APK
 
 on:
   push:
@@ -51,23 +51,23 @@ jobs:
       - name: Load or Persist Release Signing Keystore
         run: |
           mkdir -p keystore
-          if [ -f "keystore/hussamsoft_payroll_release.jks" ]; then
+          if [ -f "keystore/labtar_release.jks" ]; then
             echo "Using persistent signing keystore (preserves app data on updates)..."
-            cp "keystore/hussamsoft_payroll_release.jks" "android_build/app/hussamsoft_payroll_release.jks"
+            cp "keystore/labtar_release.jks" "android_build/app/wahat_release.jks"
           else
             echo "Generating permanent release signing keystore for first time..."
-            rm -f android_build/app/hussamsoft_payroll_release.jks
+            rm -f android_build/app/wahat_release.jks
             keytool -genkeypair -v \
-              -keystore android_build/app/hussamsoft_payroll_release.jks \
-              -alias hussamsoftkey \
+              -keystore android_build/app/wahat_release.jks \
+              -alias wahatkey \
               -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "HussamSoftPayroll2026" \
-              -keypass "HussamSoftPayroll2026" \
-              -dname "CN=HussamSoft, OU=PayrollSystem, O=HussamSoft, L=Ataq, C=YE"
-            cp "android_build/app/hussamsoft_payroll_release.jks" "keystore/hussamsoft_payroll_release.jks"
+              -storepass "WahatBinLabtar2026" \
+              -keypass "WahatBinLabtar2026" \
+              -dname "CN=BinLabtar, OU=LabtarAlDawajin, O=HussamSoft, L=Ataq, C=YE"
+            cp "android_build/app/wahat_release.jks" "keystore/labtar_release.jks"
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add -f keystore/hussamsoft_payroll_release.jks || true
+            git add -f keystore/labtar_release.jks || true
             git commit -m "Persist release signing keystore for seamless APK updates [skip ci]" || true
             git push || true
           fi
@@ -94,12 +94,12 @@ jobs:
             echo "ERROR: APK file not found!"
             exit 1
           fi
-          cp "$APK_SRC" "apk_out/HussamSoft_Payroll_v13_5_8.apk"
-          ls -lh "apk_out/HussamSoft_Payroll_v13_5_8.apk"
+          cp "$APK_SRC" "apk_out/Wahat_AlDawajin_v2_8_7.apk"
+          ls -lh "apk_out/Wahat_AlDawajin_v2_8_7.apk"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HussamSoft_Payroll_APK
-          path: apk_out/HussamSoft_Payroll_v13_5_8.apk
+          name: Wahat_AlDawajin_APK
+          path: apk_out/Wahat_AlDawajin_v2_8_7.apk
           retention-days: 30
