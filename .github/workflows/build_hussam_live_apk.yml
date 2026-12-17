@@ -21,17 +21,31 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Setup Gradle
+      - name: Setup Gradle 8.2.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
-      - name: Build Debug APK (Installable directly on Android)
+          gradle-version: '8.2.1'
+      - name: Accept Android SDK Licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK_ROOT"
+          if [ -n "$SDK_ROOT" ] && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+      - name: Build Installable APK
         working-directory: android_project
-        run: gradle assembleDebug --no-daemon
-      - name: Rename APK
-        run: cp android_project/app/build/outputs/apk/debug/app-debug.apk HussamLive_v2_0_1.apk
+        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Prepare Final APK
+        run: |
+          APK_SRC=$(find android_project/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          if [ -z "$APK_SRC" ]; then
+            echo "ERROR: APK not found!"
+            exit 1
+          fi
+          cp "$APK_SRC" "HussamLive_v2_0_2.apk"
+          ls -lh "HussamLive_v2_0_2.apk"
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: HussamLive_APK
-          path: HussamLive_v2_0_1.apk
+          path: HussamLive_v2_0_2.apk
