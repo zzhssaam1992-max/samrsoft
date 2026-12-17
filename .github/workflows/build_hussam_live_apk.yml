@@ -2,10 +2,6 @@ name: Build Hussam Live Android APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'hussam_android_project.zip'
-      - '.github/workflows/build_hussam_live_apk.yml'
 
 jobs:
   build:
@@ -42,10 +38,10 @@ jobs:
             echo "ERROR: APK not found!"
             exit 1
           fi
-          cp "$APK_SRC" "HussamLive_v2_0_2.apk"
-          ls -lh "HussamLive_v2_0_2.apk"
+          cp "$APK_SRC" "HussamLive_v3_3_0.apk"
+          ls -lh "HussamLive_v3_3_0.apk"
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HussamLive_APK
-          path: HussamLive_v2_0_2.apk
+          name: HussamLive_APK_v3_3_0
+          path: HussamLive_v3_3_0.apk
