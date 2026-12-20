@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.hussamsoft.shabwa.wounded'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.hussamsoft.shabwa.wounded"
+        minSdk 24
+        targetSdk 34
+        versionCode 155
+        versionName "15.5"
+    }
+
+    signingConfigs {
+        release {
+            def ksFile = file("release.keystore")
+            if (ksFile.exists()) {
+                storeFile ksFile
+                storePassword "hussamsoft_shabwa_2026"
+                keyAlias "hussamsoft"
+                keyPassword "hussamsoft_shabwa_2026"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (file("release.keystore").exists()) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+}

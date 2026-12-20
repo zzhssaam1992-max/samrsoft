@@ -1,0 +1,46 @@
+{
+  "name": "hussamsoft-shabwa-wounded-desktop",
+  "version": "15.5.0",
+  "description": "حسام سوفت — نظام إدارة الجرحى والمرضى والمستشفيات | قوات دفاع شبوة",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build-exe": "electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "com.hussamsoft.shabwa.wounded",
+    "productName": "HussamSoft_Shabwa_Wounded",
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "نظام الجرحى - قوات دفاع شبوة"
+    },
+    "files": [
+      "main.js",
+      "assets/**/*"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^31.2.0",
+    "electron-builder": "^24.13.3"
+  }
+}
