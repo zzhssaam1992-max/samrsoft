@@ -1,105 +1,28 @@
-name: Build HussamSoft Archive Android APK
+name: Build HussamSoft PDF Printer APK
 
 on:
-  push:
-    paths:
-      - 'android_project.zip'
   workflow_dispatch:
-
-permissions:
-  contents: write
+  push:
+    branches: [ main, master ]
 
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Java 17
+      - uses: actions/checkout@v4
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
           java-version: '17'
-
-      - name: Setup Python 3.11 (for Chaquopy)
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Export Python 3.11 Path for Chaquopy
+          distribution: 'temurin'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+      - name: Build Debug APK
         run: |
-          PY311=$(which python3)
-          echo "PYTHON_BIN=$PY311" >> "$GITHUB_ENV"
-          echo "Using Python: $PY311"
-          "$PY311" --version
-
-      - name: Setup Gradle 8.2.1
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.2.1'
-
-      - name: Unpack Android Project
-        run: |
-          rm -rf android_build
-          mkdir -p android_build
-          unzip -q android_project.zip -d android_build
-          ls -la android_build
-
-      - name: Load or Persist Release Signing Keystore
-        run: |
-          mkdir -p keystore
-          if [ -f "keystore/hussamsoft_archive_release.jks" ]; then
-            echo "Using persistent signing keystore (preserves app data on updates)..."
-            cp "keystore/hussamsoft_archive_release.jks" "android_build/app/hussamsoft_archive_release.jks"
-          else
-            echo "Generating permanent release signing keystore for first time..."
-            rm -f android_build/app/hussamsoft_archive_release.jks
-            keytool -genkeypair -v \
-              -keystore android_build/app/hussamsoft_archive_release.jks \
-              -alias hussamsoftkey \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "HussamSoftArchive2026" \
-              -keypass "HussamSoftArchive2026" \
-              -dname "CN=HussamSoft, OU=ArchiveSystem, O=HussamSoft, L=Ataq, C=YE"
-            cp "android_build/app/hussamsoft_archive_release.jks" "keystore/hussamsoft_archive_release.jks"
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add -f keystore/hussamsoft_archive_release.jks || true
-            git commit -m "Persist release signing keystore for seamless APK updates [skip ci]" || true
-            git push || true
-          fi
-
-      - name: Accept Android SDK Licenses
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
-          echo "ANDROID_HOME=$SDK_ROOT"
-          if [ -n "$SDK_ROOT" ] && [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
-            yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
-          fi
-
-      - name: Build Signed Release APK
-        working-directory: android_build
-        run: |
-          gradle --version
-          gradle assembleRelease --no-daemon --stacktrace
-
-      - name: Prepare Final APK Output
-        run: |
-          mkdir -p apk_out
-          APK_SRC=$(find android_build/app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          if [ -z "$APK_SRC" ]; then
-            echo "ERROR: APK file not found!"
-            exit 1
-          fi
-          cp "$APK_SRC" "apk_out/HussamSoft_Archive_v5_1_8.apk"
-          ls -lh "apk_out/HussamSoft_Archive_v5_1_8.apk"
-
+          cd android_app
+          gradle assembleDebug --no-daemon
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HussamSoft_Archive_APK
-          path: apk_out/HussamSoft_Archive_v5_1_8.apk
-          retention-days: 30
+          name: HussamSoft_PDF_Printer_APK
+          path: android_app/app/build/outputs/apk/debug/*.apk
